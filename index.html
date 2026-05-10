@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Artist — Portfolio</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f4f0;
+      --grey: #c8c6c0;
+      --mid: #7a7872;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--black);
+      font-family: Arial, sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 2rem 3rem;
+      mix-blend-mode: multiply;
+    }
+
+    .nav-name {
+      font-family: Arial, sans-serif;
+      font-size: clamp(1.1rem, 2vw, 1.4rem);
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--black);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--mid);
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover { color: var(--black); }
+
+    /* ── HERO ── */
+    .hero {
+      height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--grey);
+      opacity: 0;
+      animation: fadeUp 1.2s ease forwards;
+      animation-delay: 0.2s;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 3rem 4rem;
+      border-right: 1px solid var(--grey);
+    }
+
+    .hero-tagline {
+      font-family: Arial, sans-serif;
+      font-size: clamp(2.8rem, 6vw, 5.5rem);
+      font-weight: 300;
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--black);
+    }
+
+    .hero-tagline em {
+      font-style: italic;
+      color: var(--mid);
+    }
+
+    .hero-sub {
+      margin-top: 1.5rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .carousel {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .carousel-slide {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .carousel-slide.active {
+      opacity: 1;
+    }
+
+    .carousel-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .cross {
+      width: 40px; height: 40px;
+      position: relative;
+    }
+    .cross::before, .cross::after {
+      content: '';
+      position: absolute;
+      background: #333;
+    }
+    .cross::before { width: 1px; height: 100%; left: 50%; top: 0; }
+    .cross::after  { width: 100%; height: 1px; top: 50%; left: 0; }
+
+    .hero-bio {
+      margin-top: 1.2rem;
+      font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--mid);
+    }
+
+    .hero-contact {
+      margin-top: 2.5rem;
+      border-top: 1px solid var(--grey);
+      padding-top: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .hero-contact-item {
+      display: flex;
+      gap: 1.5rem;
+      align-items: baseline;
+    }
+
+    .contact-label {
+      font-size: 0.55rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--mid);
+      width: 3.5rem;
+      flex-shrink: 0;
+    }
+
+    .contact-value {
+      font-size: 0.8rem;
+      color: var(--black);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--mid);
+      margin-bottom: 3rem;
+    }
+
+    /* ── WORKS ── */
+    .works {
+      padding: 6rem 3rem;
+      opacity: 0;
+      animation: fadeUp 1s ease forwards;
+      animation-delay: 0.5s;
+    }
+
+    .works-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    .work-item {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .work-frame {
+      aspect-ratio: 3/4;
+      background: var(--black);
+      border: 1px solid var(--grey);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: transform 0.4s ease;
+    }
+
+    .work-item:hover .work-frame {
+      transform: scale(1.01);
+    }
+
+    .work-frame .cross { opacity: 0.3; }
+
+    .work-meta {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .work-title {
+      font-family: Arial, sans-serif;
+      font-size: 1rem;
+      font-weight: 400;
+      font-style: italic;
+    }
+
+    .work-year {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--mid);
+    }
+
+    .work-medium {
+      margin-top: 0.25rem;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--grey);
+      padding: 2rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    footer span {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--grey);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 1.5rem; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { height: 45vw; }
+      .hero-left { padding: 0 1.5rem 3rem; }
+      .works { padding: 4rem 1.5rem; }
+      .works-grid { grid-template-columns: 1fr; gap: 2rem; }
+      footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-name"></div>
+    <ul class="nav-links">
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <h1 class="hero-tagline">
+        Daan Tillie
+      </h1>
+      <p class="hero-bio">Daan Tillie maakt sculpturen,<br/>animaties en schilderijen.</p>
+      <div class="hero-contact">
+        <div class="hero-contact-item">
+          <span class="contact-label">Email</span>
+          <span class="contact-value"><a id="email-link" href="#" style="color:inherit;text-decoration:none;"></a></span>
+        </div>
+
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="carousel">
+        <div class="carousel-slide active">
+          <img src="images/Kleine_stoel_en_houten_stoel.png" alt="Kleine stoel en houten stoel" />
+        </div>
+        <div class="carousel-slide">
+          <img src="images/Houten_stoel_dichtbij.png" alt="Houten stoel dichtbij" />
+        </div>
+        <div class="carousel-slide">
+          <img src="images/Kleine_stoel.png" alt="Kleine stoel" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <span>© 2026 Daan Tillie</span>
+    <span>Alle rechten voorbehouden</span>
+  </footer>
+
+  <script>
+    // Email obfuscation — assembled at runtime, never in plain HTML
+    const u = 'daan.tillie';
+    const d = 'gmail.com';
+    const link = document.getElementById('email-link');
+    link.href = 'mailto:' + u + '@' + d;
+    link.textContent = u + '@' + d;
+  </script>
+  <script>
+    const slides = document.querySelectorAll('.carousel-slide');
+    let current = 0;
+    setInterval(() => {
+      slides[current].classList.remove('active');
+      current = (current + 1) % slides.length;
+      slides[current].classList.add('active');
+    }, 5000);
+  </script>
+</body>
+</html>
