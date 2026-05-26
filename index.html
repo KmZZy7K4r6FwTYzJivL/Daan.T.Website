@@ -281,9 +281,36 @@
     /* ── RESPONSIVE ── */
     @media (max-width: 768px) {
       nav { padding: 1.5rem; }
-      .hero { grid-template-columns: 1fr; }
-      .hero-right { height: 45vw; }
-      .hero-left { padding: 0 1.5rem 3rem; }
+      .hero {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .hero-left { padding: 6rem 1.5rem 3rem; }
+      .hero-right {
+        height: auto;
+        width: 100%;
+      }
+      .carousel {
+        position: relative;
+        width: 100%;
+        height: 67vw;
+        background: var(--white);
+      }
+      .carousel-slide {
+        position: absolute;
+        inset: 0;
+        opacity: 0 !important;
+        pointer-events: none;
+      }
+      .carousel-slide:last-child {
+        opacity: 1 !important;
+      }
+      .carousel-slide img {
+        width: 100%;
+        height: 67vw;
+        object-fit: contain;
+        object-position: center;
+      }
       .works { padding: 4rem 1.5rem; }
       .works-grid { grid-template-columns: 1fr; gap: 2rem; }
       footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; }
@@ -346,11 +373,13 @@
   <script>
     const slides = document.querySelectorAll('.carousel-slide');
     let current = 0;
-    setInterval(() => {
-      slides[current].classList.remove('active');
-      current = (current + 1) % slides.length;
-      slides[current].classList.add('active');
-    }, 5000);
+    if (window.innerWidth > 768) {
+      setInterval(() => {
+        slides[current].classList.remove('active');
+        current = (current + 1) % slides.length;
+        slides[current].classList.add('active');
+      }, 5000);
+    }
   </script>
 </body>
 </html>
